@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrega de Fantasias</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #f4f4f5; color: #18181b; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .contador { color: #52525b; margin-bottom: 16px; }
+  input { width: 100%; padding: 14px; font-size: 18px; border: 2px solid #d4d4d8; border-radius: 10px; outline: none; }
+  input:focus { border-color: #2563eb; }
+  .resultados { margin-top: 8px; }
+  .item { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+          background: #fff; padding: 12px 14px; border-radius: 10px; margin-top: 6px; border: 1px solid #e4e4e7; }
+  .nome { font-weight: 600; font-size: 17px; }
+  .info { font-size: 14px; color: #52525b; margin-top: 2px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-right: 6px; }
+  .TEENS { background: #dbeafe; color: #1e40af; }
+  .JOVEM { background: #fce7f3; color: #9d174d; }
+  button { border: 0; border-radius: 8px; padding: 10px 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-entregar { background: #16a34a; color: #fff; }
+  .btn-desfazer { background: #e4e4e7; color: #3f3f46; padding: 6px 10px; font-size: 13px; }
+  .ja { color: #16a34a; font-weight: 600; font-size: 14px; white-space: nowrap; }
+  h2 { font-size: 18px; margin: 28px 0 6px; display: flex; justify-content: space-between; align-items: center; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e4e4e7; font-size: 15px; }
+  th { background: #fafafa; font-size: 13px; color: #52525b; }
+  .acoes button { margin-left: 6px; background: #e4e4e7; font-size: 13px; padding: 6px 10px; }
+  .vazio { color: #71717a; padding: 12px; }
+  .topo-busca { display: flex; gap: 8px; flex-wrap: wrap; }
+  .topo-busca input { flex: 1 1 260px; width: auto; }
+  .btn-sub { background: #f59e0b; color: #fff; white-space: nowrap; }
+  tr.linha-sub td { background: #fef3c7; }
+  .sub-info { font-size: 13px; color: #92400e; margin-top: 2px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; z-index: 10; }
+  .modal.oculto { display: none; }
+  .caixa { background: #f4f4f5; width: 100%; max-width: 620px; border-radius: 14px; padding: 20px; max-height: 85vh; overflow: auto; }
+  .caixa h3 { margin: 0 0 4px; font-size: 18px; }
+  .passo { color: #52525b; font-size: 14px; margin-bottom: 12px; }
+  .escolhido { background: #fef3c7; border: 1px solid #fcd34d; padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; }
+  .rodape-modal { margin-top: 14px; display: flex; justify-content: space-between; }
+  .btn-cinza { background: #e4e4e7; color: #3f3f46; }
+  .btn-azul { background: #2563eb; color: #fff; }
+  .btn-devolver { background: #2563eb; color: #fff; padding: 6px 10px; font-size: 13px; margin: 2px; }
+  .btn-casa { background: #7c3aed; color: #fff; padding: 6px 10px; font-size: 13px; margin: 2px; }
+  .st { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+  .st-entregue, .st-Entrega { background: #dcfce7; color: #166534; }
+  .st-devolvida, .st-Devolução { background: #dbeafe; color: #1e40af; }
+  .st-casa, .st-Levou { background: #ede9fe; color: #5b21b6; }
+  .st-Substituição { background: #fef3c7; color: #92400e; }
+  tr.finalizada td { color: #a1a1aa; }
+  .hist-filtro { padding: 10px; font-size: 15px; margin-bottom: 6px; }
+  .st-hora { font-size: 12px; color: #71717a; }
+  .abas { display: flex; gap: 4px; margin: 12px 0 16px; border-bottom: 2px solid #e4e4e7; }
+  .aba { background: none; color: #71717a; border-radius: 8px 8px 0 0; padding: 10px 18px;
+         border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .aba.ativa { color: #2563eb; border-bottom-color: #2563eb; }
+  .ADULTO { background: #d1fae5; color: #065f46; }
+  .st-Cadastro { background: #e0f2fe; color: #075985; }
+  .btn-novo { background: #0f766e; color: #fff; white-space: nowrap; }
+  .campo { margin-bottom: 14px; }
+  .campo label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .opcoes-cat { display: flex; gap: 8px; }
+  .opcoes-cat label { flex: 1; text-align: center; padding: 12px; border: 2px solid #d4d4d8; border-radius: 10px;
+                      background: #fff; cursor: pointer; font-weight: 600; margin: 0; }
+  .opcoes-cat input { display: none; }
+  .opcoes-cat label:has(input:checked) { border-color: #2563eb; background: #eff6ff; color: #1e40af; }
+  .erro { color: #dc2626; font-size: 14px; min-height: 18px; }
+  .novo-tag { font-size: 11px; color: #0f766e; font-weight: 700; margin-left: 4px; }
+  /* ===== CASO ESPECIAL ===== */
+  .btn-esp { background: #db2777; color: #fff; white-space: nowrap; }
+  .btn-esp-peq { background: #fce7f3; color: #9d174d; padding: 5px 10px; font-size: 12px; margin-top: 6px; }
+  tr.linha-esp td { background: #fce7f3; }
+  .esp-info { font-size: 13px; color: #9d174d; margin-top: 2px; }
+  .st-Caso { background: #fce7f3; color: #9d174d; }
+  .rodape-discreto { margin-top: 40px; text-align: center; font-size: 12px; color: #a1a1aa; }
+  .rodape-discreto button { background: none; color: #a1a1aa; padding: 2px 4px; font-size: 12px; font-weight: 400; }
+  .rodape-discreto button:hover { color: #52525b; text-decoration: underline; }
+  .caixa textarea { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #d4d4d8; border-radius: 10px; font-family: inherit; resize: vertical; }
+  .cadastrado { background: #fff; border: 1px solid #e4e4e7; padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; }
+
+  /* ===== CELULAR (telas estreitas) ===== */
+  @media screen and (max-width: 640px) {
+    .wrap { padding: 12px; }
+    h1 { font-size: 20px; }
+    .contador { font-size: 13px; }
+    .aba { flex: 1; padding: 10px 6px; }
+
+    /* busca + botões: campo em cima, 3 botões lado a lado embaixo */
+    .topo-busca input { flex: 1 1 100%; }
+    .topo-busca button { flex: 1; padding: 10px 4px; font-size: 13px; white-space: normal; }
+
+    /* resultados da busca: ação vai para baixo do nome */
+    .item { flex-wrap: wrap; }
+    .item > div:first-child { flex: 1 1 100%; }
+    .item > div[style*="text-align:right"], .item > button, .item > .ja { flex: 1 1 100%; text-align: left !important; }
+    .item .btn-entregar, .item .btn-devolver, .item .btn-esp { width: 100%; padding: 12px; font-size: 15px; }
+    .item .btn-esp-peq { width: 100%; padding: 8px; }
+    .ja { white-space: normal; }
+
+    /* títulos com botões: botões quebram para a linha de baixo */
+    h2 { flex-wrap: wrap; gap: 6px; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+    .acoes button { margin: 0; flex: 1; padding: 9px 6px; }
+
+    /* tabelas viram cartões */
+    table thead { display: none; }
+    table, tbody { display: block; background: none; }
+    tbody tr { display: grid; background: #fff; border: 1px solid #e4e4e7; border-radius: 10px;
+               margin-bottom: 8px; padding: 10px 12px; gap: 4px 10px; }
+    tbody td { border: 0; padding: 0; background: none !important; font-size: 14px; }
+    tbody td.vazio { padding: 6px 0; }
+
+    #lista tr { grid-template-columns: 1fr auto;
+                grid-template-areas: "nome status" "fant hora" "cat cat" "acoes acoes"; }
+    #lista .c-num { display: none; }
+    #lista .c-nome { grid-area: nome; font-weight: 600; font-size: 16px; }
+    #lista .c-status { grid-area: status; text-align: right; }
+    #lista .c-fant { grid-area: fant; }
+    #lista .c-hora { grid-area: hora; text-align: right; color: #71717a; font-size: 13px; }
+    #lista .c-cat { grid-area: cat; }
+    #lista .c-acoes { grid-area: acoes; display: flex; gap: 6px; }
+    #lista .c-acoes:empty { display: none; }
+    #lista .c-acoes button { flex: 1; margin: 4px 0 0; padding: 10px; font-size: 14px; }
+    #lista tr.linha-sub { background: #fef3c7; }
+    #lista tr.linha-esp { background: #fce7f3; }
+
+    #historico tr { grid-template-columns: auto 1fr;
+                    grid-template-areas: "acao data" "nome nome" "fant fant" "obs obs"; }
+    #historico .h-acao { grid-area: acao; }
+    #historico .h-data { grid-area: data; text-align: right; color: #71717a; font-size: 13px; }
+    #historico .h-nome { grid-area: nome; font-weight: 600; }
+    #historico .h-fant { grid-area: fant; }
+    #historico .h-obs { grid-area: obs; color: #52525b; font-size: 13px; }
+    #historico .h-obs:empty { display: none; }
+
+    /* janelas (substituição, cadastro, etc.) ocupam a tela */
+    .modal { padding: 10px; }
+    .caixa { max-height: 94vh; padding: 16px; }
+    .opcoes-cat label { padding: 10px 4px; font-size: 14px; }
+    .rodape-modal { gap: 8px; }
+    .rodape-modal button { flex: 1; }
+  }
+
+  /* ===== RELATÓRIO (só aparece na impressão / PDF) ===== */
+  #relatorio { display: none; }
+  .horarios { display: flex; gap: 10px; margin: 10px 0; }
+  .horarios button { flex: 1; padding: 18px; font-size: 18px; }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { background: #fff; }
+    .wrap, .modal { display: none !important; }
+    #relatorio { display: block; font-size: 11px; color: #000; }
+    #relatorio h1 { font-size: 20px; margin: 0; }
+    #relatorio .sub { color: #444; margin: 4px 0 12px; font-size: 12px; }
+    #relatorio h2 { font-size: 14px; margin: 16px 0 6px; display: block; border-bottom: 1px solid #999; padding-bottom: 3px; }
+    #relatorio table { border-radius: 0; }
+    #relatorio th, #relatorio td { font-size: 10.5px; padding: 4px 6px; border: 1px solid #ccc; }
+    #relatorio th { background: #eee; color: #000; }
+    #relatorio tr { page-break-inside: avoid; }
+    #relatorio .resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    #relatorio .resumo div { border: 1px solid #ccc; padding: 6px 8px; }
+    #relatorio .resumo b { display: block; font-size: 16px; }
+    #relatorio tr.rel-devolvida td { background: #15803d; color: #fff; font-weight: 600; border-color: #166534; }
+    #relatorio * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Entrega de Fantasias</h1>
+
+  <div class="abas">
+    <button class="aba ativa" id="tab-entregas" onclick="mostrarAba('entregas')">Entregas</button>
+    <button class="aba" id="tab-historico" onclick="mostrarAba('historico')">Histórico</button>
+  </div>
+
+  <div id="aba-entregas">
+  <div class="contador" id="contador"></div>
+
+  <div class="topo-busca">
+    <input id="busca" placeholder="Digite o nome..." autocomplete="off" autofocus>
+    <button class="btn-sub" onclick="abrirSubstituicao()">Substituição</button>
+    <button class="btn-esp" onclick="abrirEspecial()">⭐ Caso especial</button>
+    <button class="btn-novo" onclick="abrirCadastro()">+ Nova pessoa</button>
+  </div>
+  <div class="resultados" id="resultados"></div>
+
+  <h2>
+    Entregues
+    <span class="acoes">
+      <button onclick="gerarRelatorio()" style="background:#dc2626;color:#fff">Gerar relatório (PDF)</button>
+      <button onclick="exportar()">Baixar planilha</button>
+      <button onclick="limparTudo()">Limpar tudo</button>
+    </span>
+  </h2>
+  <table>
+    <thead><tr><th>#</th><th>Nome</th><th>Categoria</th><th>Fantasia</th><th>Hora</th><th>Status</th><th></th></tr></thead>
+    <tbody id="lista"></tbody>
+  </table>
+  </div>
+
+  <div id="aba-historico" style="display:none">
+  <h2 style="margin-top:0">
+    Histórico
+    <span class="acoes">
+      <button onclick="exportarHistorico()">Baixar histórico</button>
+      <button onclick="limparHistorico()">Limpar histórico</button>
+    </span>
+  </h2>
+  <input id="busca-hist" class="hist-filtro" placeholder="Filtrar histórico por nome, fantasia ou ação..." autocomplete="off">
+  <table>
+    <thead><tr><th>Data / Hora</th><th>Ação</th><th>Nome</th><th>Fantasia</th><th>Obs.</th></tr></thead>
+    <tbody id="historico"></tbody>
+  </table>
+  </div>
+
+  <div class="rodape-discreto">
+    <button onclick="mostrarCadastradosParaLista()">copiar cadastrados para a lista</button> ·
+    <button onclick="fazerBackup()">fazer backup</button> ·
+    <button onclick="document.getElementById('arquivo-backup').click()">restaurar backup</button>
+    <input type="file" id="arquivo-backup" accept=".json" style="display:none" onchange="restaurarBackup(this)">
+  </div>
+</div>
+
+<!-- Relatório: preenchido na hora de gerar o PDF -->
+<div id="relatorio"></div>
+
+<!-- Janela de substituição -->
+<div id="modal" class="modal oculto">
+  <div class="caixa" id="modal-caixa"></div>
+</div>
+
+<script>
+// ===== BASE DE DADOS (NOME | CATEGORIA | FANTASIA) =====
+const DADOS = `
+Murilo Saraiva | TEENS | JACARÉ
+Guilherme Hattori | TEENS | JACARÉ
+Arthur Bernardo | TEENS | JACARÉ
+Paulo Tiago | TEENS | JACARÉ
+Salomão Flavio | TEENS | JACARÉ
+Alan Feliphe | TEENS | JACARÉ
+Calebe da Silva | TEENS | TUCANO
+Breno dos Santos | TEENS | TUCANO
+Mizael | TEENS | TUCANO
+Stanley | TEENS | TUCANO
+Jhonatan | TEENS | TUCANO
+Nathanael | TEENS | TUCANO
+Lucas da Silva | TEENS | TUCANO
+Emanoel Dias | TEENS | TUCANO
+Michel Elnilson | TEENS | TUCANO
+Fabricio Inacio | TEENS | ONÇA PINTADA
+Davi Pontes | TEENS | ONÇA PINTADA
+João Pedro | TEENS | ONÇA PINTADA
+Harlley Silva | TEENS | ONÇA PINTADA
+Theodoro | TEENS | ARARA AZUL
+Davi Bruce | TEENS | ARARA AZUL
+Cassiano | TEENS | ARARA VERMELHA
+Lucca Samuel | TEENS | ARARA VERMELHA
+Luiz Cláudio | TEENS | ARARA VERMELHA
+André Luiz | TEENS | MACACO
+Natan de Freitas | TEENS | MACACO
+Gustavo Gabriel | TEENS | ONÇA PRETA
+João Elloan | TEENS | ONÇA PRETA
+Eduardo Rafael | TEENS | ONÇA PRETA
+Davi Gabriel | TEENS | ONÇA PRETA
+Emanuel Cavalcante | TEENS | ONÇA PRETA
+Pedro Daniel | TEENS | ONÇA PRETA
+Pedro Miguel | TEENS | GAVIÃO
+Alex Rafael | TEENS | GAVIÃO
+Lucas Gabriel | TEENS | GAVIÃO
+Kendrew | TEENS | GAVIÃO
+Rebeca Ferreira | JOVEM | BISCOITA
+Ana Beatriz | JOVEM | BISCOITA
+Dara | JOVEM | BOTO
+Isabela Ferreira | JOVEM | BOTO
+Brenda Karonny | JOVEM | BOTO
+Maria Luisa | JOVEM | ONÇA PINTADA
+Nicolle Sophie | JOVEM | ONÇA PINTADA
+Milena | JOVEM | ONÇA PINTADA
+Rakelly | JOVEM | RENA
+Izabel Ferreira | JOVEM | RENA
+Kamilly Luiza | JOVEM | RENA
+Julia Macedo | JOVEM | PANTERA
+Ana Julia Leal | JOVEM | PANTERA
+Isabelly Pinho | JOVEM | PANTERA
+Alissa | JOVEM | MACACO
+Ana Sofia | JOVEM | MACACO
+Kimbelly | JOVEM | MACACO
+Maria Clara | JOVEM | RENA
+Ana Livia | JOVEM | RENA
+Kawandra | JOVEM | RENA
+Julia Ferreira | JOVEM | ONÇA PINTADA
+Jhulyane | JOVEM | ONÇA PINTADA
+Emanuella | JOVEM | ARARA VERMELHA
+Alice Encaua | JOVEM | ARARA VERMELHA
+Cassia | JOVEM | ARARA VERMELHA
+Lana | JOVEM | BOTO
+Stefany | JOVEM | BOTO
+Giovanna Beatriz | JOVEM | BOTO
+Ana Luisa | JOVEM | ARARA AZUL
+Adriely | JOVEM | ARARA AZUL
+Karoline Yoshie | JOVEM | ARARA AZUL
+Jordana | JOVEM | BOTO
+Ana Alice | JOVEM | BOTO
+Ana Julia Moraes | JOVEM | BOTO
+Gustavo Bastos | JOVEM | PREGUIÇA
+Wesley Filipe | JOVEM | PREGUIÇA
+Paulo Henrique | JOVEM | PREGUIÇA
+Rafael Carvalho | JOVEM | ARARA VERMELHA
+Rafael Willyan | JOVEM | ARARA VERMELHA
+Kaio Gabriel | JOVEM | ARARA VERMELHA
+Marcello Ricardo | JOVEM | JACARÉ
+Gustavo Nobre | JOVEM | JACARÉ
+David Onell | JOVEM | JACARÉ
+Mateus Ichiro | JOVEM | MACACO
+Fernando Maciel | JOVEM | MACACO
+Gabriel Oliveira | JOVEM | MACACO
+Kauã | JOVEM | GAVIÃO
+Cayan | JOVEM | GAVIÃO
+Matheus Viana | JOVEM | GAVIÃO
+João Gabriel | JOVEM | GAVIÃO
+Kleber | JOVEM | CABOCLO
+Pedro Daleno | JOVEM | TUCANO
+Juan Cruz | JOVEM | ARARA AZUL
+Luiz Henrique | JOVEM | ARARA AZUL
+Arthur Brenno | JOVEM | ARARA AZUL
+Guilherme Santos | JOVEM | PREGUIÇA
+Salvatore | JOVEM | PREGUIÇA
+Efraim | JOVEM | TUCANO
+Gustavo Rodrigues | JOVEM | TUCANO
+Mateus da Silva | JOVEM | TUCANO
+Harley | JOVEM | MACACO
+Hugo | JOVEM | MACACO
+Luan Nicholas | JOVEM | MACACO
+Jacó | JOVEM | ARARA AZUL
+Lucas Carolino | JOVEM | ARARA AZUL
+José Keven | JOVEM | ARARA AZUL
+Luis Felipe | JOVEM | PREGUIÇA
+Apollo | JOVEM | PREGUIÇA
+Eduardo | JOVEM | PREGUIÇA
+Tharik Miguel | JOVEM | JACARÉ
+Gabriel Pietro | JOVEM | JACARÉ
+Pedro Emanuel | JOVEM | JACARÉ
+João Lucas | JOVEM | ARARA VERMELHA
+Jaime | JOVEM | ARARA VERMELHA
+Luiz Alberto | JOVEM | ARARA VERMELHA
+Jander Gabriel | JOVEM | BENGALA
+Samuel Diniz | JOVEM | BENGALA
+Ketlen Feitosa | TEENS | DUENDE
+Catarina Moreira | TEENS | RENA
+Carmen Pessoa | TEENS | RENA
+Leidiane | TEENS | RENA
+Julia Barracho | TEENS | RENA
+LEONARDO GOMES | ADULTO | DUENDE
+LORAINE | ADULTO | DUENDE
+Clara Guimarães | TEENS | ÁRVORE
+Agnes Ribeiro | TEENS | ÁRVORE
+Thayler | TEENS | DUENDE
+`;
+
+// ===== LÓGICA =====
+const pessoas = DADOS.trim().split('\n').map((linha, i) => {
+  const [nome, categoria, fantasia] = linha.split('|').map(s => s.trim());
+  return { id: i, nome, categoria, fantasia };
+});
+
+// Pessoas cadastradas pela tela (ficam salvas no navegador, com id próprio para não colidir com a lista acima)
+const CHAVE_NOVOS = 'pessoas-cadastradas';
+let cadastrados = JSON.parse(localStorage.getItem(CHAVE_NOVOS) || '[]');
+pessoas.push(...cadastrados);
+const porId = {};
+pessoas.forEach(p => { porId[p.id] = p; });
+const pessoa = id => porId[id];
+
+const CHAVE = 'entregas-fantasias';
+const CHAVE_HIST = 'historico-fantasias';
+// entregas: [{id, hora, sub?, status: 'entregue'|'devolvida'|'casa', horaStatus?}]
+let entregas = JSON.parse(localStorage.getItem(CHAVE) || '[]');
+entregas.forEach(e => { if (!e.status) e.status = 'entregue'; });
+// historico: [{quando, tipo, nome, categoria, fantasia, obs}] — nunca é apagado pelo "Limpar tudo"
+let historico = JSON.parse(localStorage.getItem(CHAVE_HIST) || '[]');
+
+const agora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const NOME_STATUS = { entregue: 'Com a pessoa', devolvida: 'Devolvida', casa: 'Levou para casa' };
+
+function textoStatus(e) {
+  if (e.status === 'devolvida') return `↩ Devolvida às ${e.horaStatus}`;
+  if (e.status === 'casa') return `🏠 Levou para casa (${e.horaStatus})`;
+  return `✔ Entregue às ${e.hora}`;
+}
+
+function registrar(tipo, e) {
+  const p = pessoa(e.id);
+  historico.push({
+    quando: new Date().toISOString(),
+    tipo,
+    nome: e.sub ? e.sub.nome : p.nome,
+    categoria: (e.sub && e.sub.categoria) || p.categoria,
+    fantasia: fantasiaDe(e),
+    obs: obsDe(e)
+  });
+  localStorage.setItem(CHAVE_HIST, JSON.stringify(historico));
+}
+
+// Fantasia que a pessoa realmente levou (no caso especial é diferente da cadastrada)
+const fantasiaDe = e => e.especial ? e.especial.fantasia : pessoa(e.id).fantasia;
+
+function obsDe(e) {
+  const partes = [];
+  if (e.sub) partes.push(`substituindo ${pessoa(e.id).nome}`);
+  if (e.especial) {
+    partes.push(`CASO ESPECIAL (cadastrado: ${pessoa(e.id).fantasia})`);
+    if (e.especial.obs) partes.push(e.especial.obs);
+  }
+  return partes.join(' — ');
+}
+
+const semAcento = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const salvar = () => localStorage.setItem(CHAVE, JSON.stringify(entregas));
+// Retirada mais recente da pessoa (ela pode ter mais de uma: ex. devolveu e depois pegou um caso especial)
+const entregue = id => { for (let i = entregas.length - 1; i >= 0; i--) if (entregas[i].id === id) return entregas[i]; };
+const qtdPessoasRetiraram = () => new Set(entregas.map(e => e.id)).size;
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Se uma pessoa cadastrada pela tela já foi colada na lista DADOS (mesmo nome),
+// junta as duas: as entregas passam para a pessoa da lista e o cadastro do navegador é removido.
+(function juntarCadastradosQueEstaoNaLista() {
+  let mudou = false;
+  cadastrados = cadastrados.filter(c => {
+    const daLista = pessoas.find(p => !p.novo && semAcento(p.nome) === semAcento(c.nome));
+    if (!daLista) return true;
+    entregas.forEach(e => { if (e.id === c.id) e.id = daLista.id; });
+    const i = pessoas.indexOf(c);
+    if (i >= 0) pessoas.splice(i, 1);
+    delete porId[c.id];
+    mudou = true;
+    return false;
+  });
+  if (mudou) {
+    salvar();
+    localStorage.setItem(CHAVE_NOVOS, JSON.stringify(cadastrados));
+  }
+})();
+
+const busca = document.getElementById('busca');
+
+function mostrarResultados() {
+  const termo = semAcento(busca.value.trim());
+  const box = document.getElementById('resultados');
+  if (!termo) { box.innerHTML = ''; return; }
+  const achados = pessoas.filter(p => semAcento(p.nome).includes(termo));
+  // Substitutos que estão com a fantasia de outra pessoa (para achar pelo nome de quem está com a roupa)
+  const comoSubstituto = entregas.filter(e => e.sub && e.status !== 'devolvida' && semAcento(e.sub.nome).includes(termo));
+  if (!achados.length && !comoSubstituto.length) {
+    box.innerHTML = `<div class="vazio">Ninguém encontrado.
+      <button class="btn-novo" style="margin-left:8px" onclick="abrirCadastro()">+ Cadastrar "${esc(busca.value.trim())}"</button></div>`;
+    return;
+  }
+  const btnDevolver = id => `<button class="btn-devolver" style="margin-top:6px" onclick="devolver(${id}, true)">↩ Devolver</button>`;
+
+  const htmlSubs = comoSubstituto.map(e => {
+    const p = pessoa(e.id);
+    return `<div class="item" style="background:#fef3c7">
+      <div>
+        <div class="nome">${esc(e.sub.nome)}</div>
+        <div class="info"><span class="tag ${p.categoria}">${p.categoria}</span>${esc(p.fantasia)}
+          <div class="sub-info">↪ está com a fantasia de <b>${esc(p.nome)}</b></div></div>
+      </div>
+      <div style="text-align:right"><span class="ja">${textoStatus(e)}</span><br>${btnDevolver(e.id)}</div>
+    </div>`;
+  }).join('');
+
+  box.innerHTML = htmlSubs + achados.map(p => {
+    const e = entregue(p.id);
+    let acao;
+    if (!e) acao = `<div style="text-align:right">
+                 <button class="btn-entregar" onclick="entregar(${p.id})">Confirmar entrega</button><br>
+                 <button class="btn-esp-peq" onclick="formEspecial(${p.id})">⭐ Caso especial</button></div>`;
+    else acao = `<div style="text-align:right"><span class="ja">${textoStatus(e)}${e.sub ? `<br><small>(para ${esc(e.sub.nome)})</small>` : ''}</span>
+                 ${e.status !== 'devolvida' ? '<br>' + btnDevolver(p.id)
+                   : `<br><button class="btn-esp-peq" onclick="formEspecial(${p.id})">⭐ Caso especial</button>`}</div>`;
+    return `<div class="item"${e && e.especial ? ' style="background:#fce7f3"' : ''}>
+      <div>
+        <div class="nome">${esc(p.nome)}${p.novo ? '<span class="novo-tag">NOVO</span>' : ''}</div>
+        <div class="info"><span class="tag ${p.categoria}">${p.categoria}</span>${esc(e ? fantasiaDe(e) : p.fantasia)}
+          ${e && e.especial ? `<div class="esp-info">⭐ Caso especial — cadastrado: ${esc(p.fantasia)}${e.especial.obs ? '<br>' + esc(e.especial.obs) : ''}</div>` : ''}</div>
+      </div>
+      ${acao}
+    </div>`;
+  }).join('');
+}
+
+function entregar(id) {
+  const p = pessoa(id);
+  if (!confirm(`Confirmar entrega para ${p.nome}?\nFantasia: ${p.fantasia}`)) return;
+  const e = { id, hora: agora(), status: 'entregue' };
+  entregas.push(e);
+  salvar();
+  registrar('Entrega', e);
+  busca.value = '';
+  atualizar();
+  busca.focus();
+}
+
+function quemEsta(e) {
+  return e.sub ? `${e.sub.nome} (substituindo ${pessoa(e.id).nome})` : pessoa(e.id).nome;
+}
+
+function devolver(id, daBusca) {
+  const e = entregue(id);
+  if (!confirm(`Confirmar DEVOLUÇÃO da fantasia ${fantasiaDe(e)}?\n${quemEsta(e)}`)) return;
+  e.status = 'devolvida';
+  e.horaStatus = agora();
+  salvar();
+  registrar('Devolução', e);
+  if (daBusca) busca.value = '';   // limpa a pesquisa para atender o próximo
+  atualizar();
+  if (daBusca) busca.focus();
+}
+
+function levouParaCasa(id) {
+  const e = entregue(id);
+  if (!confirm(`Confirmar que ${quemEsta(e)} LEVOU PARA CASA a fantasia ${fantasiaDe(e)}?`)) return;
+  e.status = 'casa';
+  e.horaStatus = agora();
+  salvar();
+  registrar('Levou para casa', e);
+  atualizar();
+}
+
+function limparTudo() {
+  if (!confirm('Zerar a lista de entregas atual?\n(O histórico continua guardado.)')) return;
+  entregas = [];
+  salvar();
+  atualizar();
+}
+
+function exportar() {
+  const linhas = [['Quem retirou', 'Categoria', 'Fantasia', 'Hora', 'Substituindo', 'Status', 'Hora status', 'Obs.']]
+    .concat(entregas.map(e => {
+      const p = pessoa(e.id);
+      const base = e.sub
+        ? [e.sub.nome, e.sub.categoria || p.categoria, fantasiaDe(e), e.hora, p.nome]
+        : [p.nome, p.categoria, fantasiaDe(e), e.hora, ''];
+      return base.concat([NOME_STATUS[e.status], e.horaStatus || '', obsDe(e).replace(/;/g, ',')]);
+    }));
+  baixarCSV(linhas, 'entregas-fantasias.csv');
+}
+
+function baixarCSV(linhas, arquivo) {
+  const csv = '﻿' + linhas.map(l => l.join(';')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = arquivo;
+  a.click();
+}
+
+// ===== HISTÓRICO =====
+const dataHora = iso => new Date(iso).toLocaleString('pt-BR',
+  { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+function mostrarHistorico() {
+  const termo = semAcento(document.getElementById('busca-hist').value.trim());
+  const tbody = document.getElementById('historico');
+  const itens = historico.slice().reverse().filter(h =>
+    !termo || semAcento(`${h.nome} ${h.fantasia} ${h.tipo} ${h.obs}`).includes(termo));
+  if (!itens.length) { tbody.innerHTML = '<tr><td colspan="5" class="vazio">Nada no histórico.</td></tr>'; return; }
+  tbody.innerHTML = itens.map(h => `<tr>
+      <td class="h-data">${dataHora(h.quando)}</td>
+      <td class="h-acao"><span class="st st-${h.tipo.split(' ')[0]}">${h.tipo}</span></td>
+      <td class="h-nome">${esc(h.nome)}</td>
+      <td class="h-fant">${esc(h.fantasia)}</td>
+      <td class="h-obs">${esc(h.obs)}</td>
+    </tr>`).join('');
+}
+
+function exportarHistorico() {
+  const linhas = [['Data/Hora', 'Ação', 'Nome', 'Categoria', 'Fantasia', 'Obs.']]
+    .concat(historico.map(h => [dataHora(h.quando), h.tipo, h.nome, h.categoria, h.fantasia, h.obs]));
+  baixarCSV(linhas, 'historico-fantasias.csv');
+}
+
+function limparHistorico() {
+  if (!confirm('Apagar TODO o histórico? Isso não pode ser desfeito.\n\nDica: clique em "Baixar histórico" antes.')) return;
+  historico = [];
+  localStorage.setItem(CHAVE_HIST, JSON.stringify(historico));
+  mostrarHistorico();
+}
+
+function mostrarLista() {
+  const tbody = document.getElementById('lista');
+  if (!entregas.length) { tbody.innerHTML = '<tr><td colspan="7" class="vazio">Nenhuma entrega ainda.</td></tr>'; return; }
+  tbody.innerHTML = entregas.slice().reverse().map((e, i) => {
+    const p = pessoa(e.id);
+    const cat = (e.sub && e.sub.categoria) || p.categoria;
+    const classes = [e.sub ? 'linha-sub' : '', e.especial ? 'linha-esp' : '', e.status === 'devolvida' ? 'finalizada' : ''].join(' ');
+    return `<tr class="${classes}">
+      <td class="c-num">${entregas.length - i}</td>
+      <td class="c-nome">${e.sub
+        ? `${esc(e.sub.nome)}<div class="sub-info">↪ substituindo <b>${esc(p.nome)}</b></div>`
+        : esc(p.nome)}</td>
+      <td class="c-cat"><span class="tag ${cat}">${cat}</span></td>
+      <td class="c-fant">${esc(fantasiaDe(e))}
+        ${e.especial ? `<div class="esp-info">⭐ cadastrado: ${esc(p.fantasia)}${e.especial.obs ? '<br>' + esc(e.especial.obs) : ''}</div>` : ''}</td>
+      <td class="c-hora">${e.hora}</td>
+      <td class="c-status"><span class="st st-${e.status}">${NOME_STATUS[e.status]}</span>
+          ${e.horaStatus ? `<div class="st-hora">${e.horaStatus}</div>` : ''}</td>
+      <td class="c-acoes">${e.status !== 'devolvida' ? `<button class="btn-devolver" onclick="devolver(${e.id})">Devolver</button>` : ''}${e.status === 'entregue' ? `<button class="btn-casa" onclick="levouParaCasa(${e.id})">Levou p/ casa</button>` : ''}</td>
+    </tr>`;
+  }).join('');
+}
+
+function atualizar() {
+  const conta = s => entregas.filter(e => e.status === s).length;
+  document.getElementById('contador').textContent =
+    `${qtdPessoasRetiraram()} de ${pessoas.length} retiraram · ${conta('entregue')} com a pessoa · ` +
+    `${conta('devolvida')} devolvidas · ${conta('casa')} levaram para casa`;
+  mostrarResultados();
+  mostrarLista();
+  mostrarHistorico();
+}
+
+document.getElementById('busca-hist').addEventListener('input', mostrarHistorico);
+
+// ===== RELATÓRIO EM PDF =====
+// Sábado/domingo: pergunta 1º ou 2º horário. Dias de semana: gera direto.
+const DIAS = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+
+function gerarRelatorio() {
+  const dia = new Date().getDay();
+  if (dia !== 0 && dia !== 6) { montarRelatorio(null); return; }
+  caixa.innerHTML = `
+    <h3>Gerar relatório</h3>
+    <div class="passo">Hoje é <b>${DIAS[dia]}</b>. Qual é o horário?</div>
+    <div class="horarios">
+      <button class="btn-azul" onclick="escolherHorario(1)">1º horário</button>
+      <button class="btn-azul" onclick="escolherHorario(2)">2º horário</button>
+    </div>
+    <div class="rodape-modal"><button class="btn-cinza" onclick="fecharModal()">Cancelar</button></div>`;
+  modal.classList.remove('oculto');
+}
+
+function escolherHorario(n) {
+  modal.classList.add('oculto');
+  montarRelatorio(n);
+}
+
+function montarRelatorio(horario) {
+  const d = new Date();
+  const dois = n => String(n).padStart(2, '0');
+  const dataBR = `${dois(d.getDate())}/${dois(d.getMonth() + 1)}/${d.getFullYear()}`;
+  const dataArq = `${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())}`;
+  const horaBR = `${dois(d.getHours())}:${dois(d.getMinutes())}`;
+  const diaSemana = DIAS[d.getDay()];
+  const txtHorario = horario ? `${horario}º horário` : '';
+
+  const conta = s => entregas.filter(e => e.status === s).length;
+  const linha = (e, i) => {
+    const p = pessoa(e.id);
+    const quem = e.sub ? e.sub.nome : p.nome;
+    const cat = (e.sub && e.sub.categoria) || p.categoria;
+    // Devolvida = verde forte; qualquer outra situação = branco (substituição/caso especial ficam só na Obs.)
+    return `<tr${e.status === 'devolvida' ? ' class="rel-devolvida"' : ''}>
+      <td>${i + 1}</td><td>${esc(quem)}</td><td>${cat}</td><td>${esc(fantasiaDe(e))}</td>
+      <td>${e.hora}</td><td>${NOME_STATUS[e.status]}${e.horaStatus ? ' (' + e.horaStatus + ')' : ''}</td>
+      <td>${esc(obsDe(e))}</td></tr>`;
+  };
+  const tabela = lista => lista.length
+    ? `<table><thead><tr><th>#</th><th>Nome</th><th>Categoria</th><th>Fantasia</th><th>Retirada</th><th>Status</th><th>Obs.</th></tr></thead>
+       <tbody>${lista.map(linha).join('')}</tbody></table>`
+    : '<p>Nenhum registro.</p>';
+
+  document.getElementById('relatorio').innerHTML = `
+    <h1>Relatório de Fantasias</h1>
+    <div class="sub">${diaSemana}, ${dataBR}${txtHorario ? ' — <b>' + txtHorario + '</b>' : ''} · Gerado às ${horaBR}</div>
+
+    <div class="resumo">
+      <div>Pessoas que retiraram<b>${qtdPessoasRetiraram()} de ${pessoas.length}</b></div>
+      <div>Com a pessoa<b>${conta('entregue')}</b></div>
+      <div>Devolvidas<b>${conta('devolvida')}</b></div>
+      <div>Levaram para casa<b>${conta('casa')}</b></div>
+      <div>Substituições<b>${entregas.filter(e => e.sub).length}</b></div>
+      <div>Casos especiais<b>${entregas.filter(e => e.especial).length}</b></div>
+    </div>
+
+    <h2>Retiradas (${entregas.length})</h2>
+    ${tabela(entregas)}`;
+
+  // O título vira o nome sugerido do arquivo PDF
+  const tituloOriginal = document.title;
+  document.title = `Relatorio Fantasias ${dataArq} ${diaSemana}${horario ? ' ' + horario + 'o horario' : ''} ${dois(d.getHours())}h${dois(d.getMinutes())}`;
+  window.addEventListener('afterprint', () => { document.title = tituloOriginal; }, { once: true });
+  setTimeout(() => window.print(), 100);
+}
+
+// ===== ABAS =====
+function mostrarAba(nome) {
+  ['entregas', 'historico'].forEach(a => {
+    document.getElementById('aba-' + a).style.display = a === nome ? '' : 'none';
+    document.getElementById('tab-' + a).classList.toggle('ativa', a === nome);
+  });
+  if (nome === 'entregas') busca.focus();
+  else document.getElementById('busca-hist').focus();
+}
+
+// ===== SUBSTITUIÇÃO =====
+// Passo 1: escolhe quem vai vestir (substituto). Passo 2: escolhe quem está sendo substituído.
+const modal = document.getElementById('modal');
+const caixa = document.getElementById('modal-caixa');
+let substituto = null; // { nome, categoria, id? }
+
+function abrirSubstituicao() {
+  substituto = null;
+  modal.classList.remove('oculto');
+  passo1();
+}
+
+function fecharModal() {
+  modal.classList.add('oculto');
+  busca.focus();
+}
+
+function passo1() {
+  caixa.innerHTML = `
+    <h3>Substituição</h3>
+    <div class="passo">Passo 1 de 2 — Quem vai <b>vestir</b> a fantasia (o substituto)?</div>
+    <input id="busca-sub" placeholder="Nome de quem vai substituir..." autocomplete="off">
+    <div class="resultados" id="res-sub"></div>
+    <div class="rodape-modal"><button class="btn-cinza" onclick="fecharModal()">Cancelar</button></div>`;
+  const inp = document.getElementById('busca-sub');
+  inp.addEventListener('input', () => resultadosPasso1(inp.value));
+  inp.focus();
+}
+
+function resultadosPasso1(texto) {
+  const termo = semAcento(texto.trim());
+  const box = document.getElementById('res-sub');
+  if (!termo) { box.innerHTML = ''; return; }
+  const achados = pessoas.filter(p => semAcento(p.nome).includes(termo));
+  box.innerHTML = achados.map(p => `
+    <div class="item">
+      <div>
+        <div class="nome">${esc(p.nome)}</div>
+        <div class="info"><span class="tag ${p.categoria}">${p.categoria}</span>${esc(p.fantasia)}</div>
+      </div>
+      <button class="btn-azul" onclick="escolherSubstituto(${p.id})">Selecionar</button>
+    </div>`).join('') + `
+    <div class="item">
+      <div><div class="nome">${esc(texto.trim())}</div><div class="info">Não está na lista — usar este nome</div></div>
+      <button class="btn-cinza" onclick="escolherSubstituto(null)">Usar nome digitado</button>
+    </div>`;
+}
+
+function escolherSubstituto(id) {
+  if (id === null) {
+    const nome = document.getElementById('busca-sub').value.trim();
+    if (!nome) return;
+    substituto = { nome, categoria: null };
+  } else {
+    substituto = { id, nome: pessoa(id).nome, categoria: pessoa(id).categoria };
+  }
+  passo2();
+}
+
+function passo2() {
+  caixa.innerHTML = `
+    <h3>Substituição</h3>
+    <div class="escolhido">Substituto: <b>${esc(substituto.nome)}</b>
+      ${substituto.categoria ? `<span class="tag ${substituto.categoria}" style="margin-left:6px">${substituto.categoria}</span>` : ''}</div>
+    <div class="passo">Passo 2 de 2 — Quem ele(a) está <b>substituindo</b>?</div>
+    <input id="busca-orig" placeholder="Nome de quem será substituído..." autocomplete="off">
+    <div class="resultados" id="res-orig"></div>
+    <div class="rodape-modal">
+      <button class="btn-cinza" onclick="passo1()">← Voltar</button>
+      <button class="btn-cinza" onclick="fecharModal()">Cancelar</button>
+    </div>`;
+  const inp = document.getElementById('busca-orig');
+  inp.addEventListener('input', () => resultadosPasso2(inp.value));
+  inp.focus();
+}
+
+function resultadosPasso2(texto) {
+  const termo = semAcento(texto.trim());
+  const box = document.getElementById('res-orig');
+  if (!termo) { box.innerHTML = ''; return; }
+  const achados = pessoas.filter(p => p.id !== substituto.id && semAcento(p.nome).includes(termo));
+  if (!achados.length) { box.innerHTML = '<div class="vazio">Ninguém encontrado.</div>'; return; }
+  box.innerHTML = achados.map(p => {
+    const e = entregue(p.id);
+    return `<div class="item">
+      <div>
+        <div class="nome">${esc(p.nome)}</div>
+        <div class="info"><span class="tag ${p.categoria}">${p.categoria}</span>${esc(p.fantasia)}</div>
+      </div>
+      ${e ? `<span class="ja">${textoStatus(e)}</span>`
+          : `<button class="btn-entregar" onclick="confirmarSubstituicao(${p.id})">Confirmar substituição</button>`}
+    </div>`;
+  }).join('');
+}
+
+function confirmarSubstituicao(id) {
+  const p = pessoa(id);
+  if (!confirm(`${substituto.nome} vai substituir ${p.nome}.\nFantasia: ${p.fantasia}\n\nConfirmar entrega?`)) return;
+  const e = { id, hora: agora(), status: 'entregue', sub: { nome: substituto.nome, categoria: substituto.categoria } };
+  entregas.push(e);
+  salvar();
+  registrar('Substituição', e);
+  fecharModal();
+  atualizar();
+}
+
+// ===== CASO ESPECIAL =====
+// A pessoa leva uma fantasia diferente da cadastrada (ex.: é ONÇA mas vai usar BISCOITA de teste).
+function abrirEspecial() {
+  caixa.innerHTML = `
+    <h3>⭐ Caso especial</h3>
+    <div class="passo">Passo 1 de 2 — Quem vai retirar a roupa?</div>
+    <input id="busca-esp" placeholder="Nome da pessoa..." autocomplete="off">
+    <div class="resultados" id="res-esp"></div>
+    <div class="rodape-modal"><button class="btn-cinza" onclick="fecharModal()">Cancelar</button></div>`;
+  modal.classList.remove('oculto');
+  const inp = document.getElementById('busca-esp');
+  inp.addEventListener('input', () => {
+    const termo = semAcento(inp.value.trim());
+    const box = document.getElementById('res-esp');
+    if (!termo) { box.innerHTML = ''; return; }
+    const achados = pessoas.filter(p => semAcento(p.nome).includes(termo));
+    if (!achados.length) { box.innerHTML = '<div class="vazio">Ninguém encontrado. Cadastre a pessoa primeiro em "+ Nova pessoa".</div>'; return; }
+    box.innerHTML = achados.map(p => {
+      const e = entregue(p.id);
+      return `<div class="item">
+        <div>
+          <div class="nome">${esc(p.nome)}</div>
+          <div class="info"><span class="tag ${p.categoria}">${p.categoria}</span>${esc(p.fantasia)}</div>
+        </div>
+        ${e && e.status !== 'devolvida'
+            ? `<span class="ja">${textoStatus(e)}</span>`
+            : `<div style="text-align:right">${e ? `<span class="ja">${textoStatus(e)}</span><br>` : ''}
+               <button class="btn-esp" style="margin-top:4px" onclick="formEspecial(${p.id})">Selecionar</button></div>`}
+      </div>`;
+    }).join('');
+  });
+  inp.focus();
+}
+
+function formEspecial(id) {
+  const p = pessoa(id);
+  const fantasias = [...new Set(pessoas.map(x => x.fantasia))].sort();
+  caixa.innerHTML = `
+    <h3>⭐ Caso especial</h3>
+    <div class="passo">Passo 2 de 2 — Qual roupa vai levar e por quê?</div>
+    <div class="cadastrado">
+      <div class="nome">${esc(p.nome)}</div>
+      <div class="info"><span class="tag ${p.categoria}">${p.categoria}</span>Fantasia cadastrada: <b>${esc(p.fantasia)}</b></div>
+    </div>
+    <div class="campo">
+      <label for="esp-fantasia">Fantasia que vai usar</label>
+      <input id="esp-fantasia" list="lista-fant-esp" placeholder="Ex.: BISCOITA" autocomplete="off">
+      <datalist id="lista-fant-esp">${fantasias.map(f => `<option value="${esc(f)}">`).join('')}</datalist>
+    </div>
+    <div class="campo">
+      <label for="esp-obs">Observação</label>
+      <textarea id="esp-obs" rows="3" placeholder="Ex.: vai usar a roupa de teste"></textarea>
+    </div>
+    <div class="erro" id="esp-erro"></div>
+    <div class="rodape-modal">
+      <button class="btn-cinza" onclick="abrirEspecial()">← Voltar</button>
+      <button class="btn-esp" onclick="confirmarEspecial(${id})">Confirmar entrega</button>
+    </div>`;
+  modal.classList.remove('oculto');
+  document.getElementById('esp-fantasia').focus();
+}
+
+function confirmarEspecial(id) {
+  const p = pessoa(id);
+  const fantasia = document.getElementById('esp-fantasia').value.trim().replace(/\s+/g, ' ').toUpperCase();
+  const obs = document.getElementById('esp-obs').value.trim().replace(/\s+/g, ' ');
+  const erro = document.getElementById('esp-erro');
+  if (!fantasia) { erro.textContent = 'Preencha a fantasia que a pessoa vai usar.'; return; }
+  if (!obs) { erro.textContent = 'Escreva uma observação explicando o caso.'; return; }
+  if (!confirm(`${p.nome} vai levar ${fantasia} (cadastrado: ${p.fantasia}).\nObs.: ${obs}\n\nConfirmar entrega?`)) return;
+
+  const e = { id, hora: agora(), status: 'entregue', especial: { fantasia, obs } };
+  entregas.push(e);
+  salvar();
+  registrar('Caso especial', e);
+  fecharModal();
+  busca.value = '';
+  atualizar();
+}
+
+// ===== RODAPÉ: copiar cadastrados / backup =====
+function mostrarCadastradosParaLista() {
+  const texto = cadastrados.map(c => `${c.nome} | ${c.categoria} | ${c.fantasia}`).join('\n');
+  caixa.innerHTML = `
+    <h3>Pessoas cadastradas pela tela</h3>
+    ${cadastrados.length ? `
+      <div class="passo">Copie as linhas abaixo e cole no <b>final</b> da lista <code>DADOS</code> do arquivo
+        <code>index.html</code> (antes da crase <code>\`</code>). Depois recarregue a página: o sistema junta
+        sozinho os cadastros com a lista, sem perder as entregas.</div>
+      <textarea id="txt-cadastrados" rows="${Math.min(cadastrados.length + 1, 12)}" readonly>${esc(texto)}</textarea>`
+    : '<div class="passo">Nenhuma pessoa cadastrada pela tela no momento.</div>'}
+    <div class="erro" id="copiado" style="color:#16a34a"></div>
+    <div class="rodape-modal">
+      <button class="btn-cinza" onclick="fecharModal()">Fechar</button>
+      ${cadastrados.length ? '<button class="btn-azul" onclick="copiarCadastrados()">Copiar</button>' : ''}
+    </div>`;
+  modal.classList.remove('oculto');
+}
+
+function copiarCadastrados() {
+  const txt = document.getElementById('txt-cadastrados');
+  txt.select();
+  document.execCommand('copy');
+  document.getElementById('copiado').textContent = 'Copiado! Agora cole no final da lista DADOS.';
+}
+
+function fazerBackup() {
+  const d = new Date();
+  const dois = n => String(n).padStart(2, '0');
+  const dados = { sistema: 'entrega-fantasias', versao: 1, geradoEm: d.toISOString(), entregas, historico, cadastrados };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 1)], { type: 'application/json' }));
+  a.download = `backup-fantasias ${d.getFullYear()}-${dois(d.getMonth() + 1)}-${dois(d.getDate())} ${dois(d.getHours())}h${dois(d.getMinutes())}.json`;
+  a.click();
+}
+
+function restaurarBackup(input) {
+  const arquivo = input.files[0];
+  input.value = '';
+  if (!arquivo) return;
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    let dados;
+    try { dados = JSON.parse(leitor.result); } catch { dados = null; }
+    if (!dados || dados.sistema !== 'entrega-fantasias') { alert('Este arquivo não é um backup válido do sistema.'); return; }
+    const quando = new Date(dados.geradoEm).toLocaleString('pt-BR');
+    if (!confirm(`Restaurar o backup de ${quando}?\n\n${dados.entregas.length} entregas, ${dados.historico.length} registros no histórico, ` +
+                 `${dados.cadastrados.length} pessoas cadastradas.\n\nATENÇÃO: isso SUBSTITUI os dados atuais deste navegador.`)) return;
+    localStorage.setItem(CHAVE, JSON.stringify(dados.entregas));
+    localStorage.setItem(CHAVE_HIST, JSON.stringify(dados.historico));
+    localStorage.setItem(CHAVE_NOVOS, JSON.stringify(dados.cadastrados));
+    location.reload();
+  };
+  leitor.readAsText(arquivo);
+}
+
+// ===== CADASTRO DE PESSOA NOVA =====
+function abrirCadastro() {
+  const fantasias = [...new Set(pessoas.map(p => p.fantasia))].sort();
+  caixa.innerHTML = `
+    <h3>Cadastrar pessoa nova</h3>
+    <div class="passo">Preencha todos os campos.</div>
+    <div class="campo">
+      <label for="cad-nome">Nome</label>
+      <input id="cad-nome" placeholder="Nome completo" autocomplete="off" value="${esc(busca.value.trim())}">
+    </div>
+    <div class="campo">
+      <label>Categoria</label>
+      <div class="opcoes-cat">
+        <label><input type="radio" name="cad-cat" value="ADULTO"> ADULTO</label>
+        <label><input type="radio" name="cad-cat" value="TEENS"> TEENS</label>
+        <label><input type="radio" name="cad-cat" value="JOVEM"> JOVEM</label>
+      </div>
+    </div>
+    <div class="campo">
+      <label for="cad-fantasia">Fantasia</label>
+      <input id="cad-fantasia" list="lista-fantasias" placeholder="Escolha ou digite uma fantasia" autocomplete="off">
+      <datalist id="lista-fantasias">${fantasias.map(f => `<option value="${esc(f)}">`).join('')}</datalist>
+    </div>
+    <div class="erro" id="cad-erro"></div>
+    <div class="rodape-modal">
+      <button class="btn-cinza" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-entregar" onclick="salvarCadastro()">Cadastrar</button>
+    </div>`;
+  modal.classList.remove('oculto');
+  document.getElementById('cad-nome').focus();
+}
+
+function salvarCadastro() {
+  const nome = document.getElementById('cad-nome').value.trim().replace(/\s+/g, ' ');
+  const marcada = document.querySelector('input[name="cad-cat"]:checked');
+  const fantasia = document.getElementById('cad-fantasia').value.trim().replace(/\s+/g, ' ').toUpperCase();
+  const erro = document.getElementById('cad-erro');
+
+  if (!nome) { erro.textContent = 'Preencha o nome.'; return; }
+  if (!marcada) { erro.textContent = 'Escolha a categoria (Adulto, Teens ou Jovem).'; return; }
+  if (!fantasia) { erro.textContent = 'Preencha a fantasia.'; return; }
+  const repetido = pessoas.find(p => semAcento(p.nome) === semAcento(nome));
+  if (repetido && !confirm(`Já existe "${repetido.nome}" (${repetido.categoria} – ${repetido.fantasia}).\nCadastrar mesmo assim?`)) return;
+
+  const nova = { id: Date.now(), nome, categoria: marcada.value, fantasia, novo: true };
+  cadastrados.push(nova);
+  localStorage.setItem(CHAVE_NOVOS, JSON.stringify(cadastrados));
+  pessoas.push(nova);
+  porId[nova.id] = nova;
+
+  historico.push({ quando: new Date().toISOString(), tipo: 'Cadastro', nome, categoria: nova.categoria, fantasia, obs: 'pessoa nova' });
+  localStorage.setItem(CHAVE_HIST, JSON.stringify(historico));
+
+  fecharModal();
+  busca.value = nome;   // já mostra a pessoa na busca, pronta para "Confirmar entrega"
+  atualizar();
+}
+
+modal.addEventListener('click', ev => { if (ev.target === modal) fecharModal(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !modal.classList.contains('oculto')) fecharModal(); });
+
+busca.addEventListener('input', mostrarResultados);
+atualizar();
+</script>
+</body>
+</html>
